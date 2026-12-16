@@ -1,0 +1,24 @@
+name: refresh
+
+# إعادة بناء موقع نبض على Vercel كل ١٥ دقيقة، عشان النسخة الثابتة تفضل حديثة.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Trigger Vercel rebuild
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.DEPLOY_HOOK_URL }}
+        run: curl -fsS -X POST -o /dev/null -w '%{http_code}\n' "$DEPLOY_HOOK_URL"
+# re-index
